@@ -98,34 +98,12 @@ public class NegocioService {
             byte[] qrCodeBytes = qrCodeService.generateQRCodeImage(cupom.getCodigo(), 250, 250);
 
             // --- TEMPLATE HTML ATUALIZADO E COMPLETO ---
-            String corpoEmailAluno = String.format(
-                "<div style='font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; padding: 20px;'>" +
-                "<h2 style='color: #6200ea;'>Vantagem Resgatada com Sucesso!</h2>" +
-                "<p>Olá %s,</p>" +
-                "<p>Você resgatou a vantagem <strong>'%s'</strong> da empresa <strong>%s</strong>.</p>" +
-                "<hr>" +
-                "<div style='text-align: center;'>" +
-                "<p>Apresente o código ou o QR Code abaixo no estabelecimento:</p>" +
-                "<img src='%s' alt='Imagem da Vantagem' style='max-width: 100%%; height: auto; border-radius: 8px; margin-bottom: 20px;' />" +
-                // Código do Cupom
-                "<h1 style='font-size: 36px; letter-spacing: 4px; margin: 10px 0;'>%s</h1>" +
-                // QR Code (será adicionado pelo EmailService)
-                "</div>" +
-                "</div>",
-                aluno.getNome(), 
-                vantagem.getNome(), 
-                vantagem.getEmpresaParceira().getNome(),
-                vantagem.getUrlFoto() != null ? vantagem.getUrlFoto() : "https://via.placeholder.com/600x300.png?text=Vantagem+Sem+Imagem", // Usa um placeholder se não houver foto
-                cupom.getCodigo()
-            );
+            String corpoEmailAluno = montarCorpoEmailAluno(aluno, vantagem, cupom);
 
             emailService.enviarEmailComQrCode(aluno.getEmail(), "Seu Cupom StudentCoin - " + vantagem.getNome(), corpoEmailAluno, qrCodeBytes);
 
             // E-mail para a empresa (não precisa do QR Code)
-            String corpoEmailEmpresa = String.format(
-                "<h3>Nova Vantagem Resgatada!</h3><p>O aluno <strong>%s</strong> resgatou a vantagem <strong>'%s'</strong>.</p><p>Código para conferência: <strong>%s</strong></p>",
-                aluno.getNome(), vantagem.getNome(), cupom.getCodigo()
-            );
+            String corpoEmailEmpresa = montarCorpoEmailEmpresa(aluno, vantagem, cupom);
             emailService.enviarEmailSimples(vantagem.getEmpresaParceira().getEmail(), "Uma de suas vantagens foi resgatada!", corpoEmailEmpresa);
         
         } catch (Exception e) {
@@ -134,4 +112,35 @@ public class NegocioService {
         
         return cupom;
     }
+
+    private String montarCorpoEmailAluno(Aluno aluno, Vantagem vantagem, Cupom cupom) {
+        return String.format(
+            "<div style='font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; padding: 20px;'>" +
+            "<h2 style='color: #6200ea;'>Vantagem Resgatada com Sucesso!</h2>" +
+            "<p>Olá %s,</p>" +
+            "<p>Você resgatou a vantagem <strong>'%s'</strong> da empresa <strong>%s</strong>.</p>" +
+            "<hr>" +
+            "<div style='text-align: center;'>" +
+            "<p>Apresente o código ou o QR Code abaixo no estabelecimento:</p>" +
+            "<img src='%s' alt='Imagem da Vantagem' style='max-width: 100%%; height: auto; border-radius: 8px; margin-bottom: 20px;' />" +
+            // Código do Cupom
+            "<h1 style='font-size: 36px; letter-spacing: 4px; margin: 10px 0;'>%s</h1>" +
+            // QR Code (será adicionado pelo EmailService)
+            "</div>" +
+            "</div>",
+            aluno.getNome(),
+            vantagem.getNome(),
+            vantagem.getEmpresaParceira().getNome(),
+            vantagem.getUrlFoto() != null ? vantagem.getUrlFoto() : "https://via.placeholder.com/600x300.png?text=Vantagem+Sem+Imagem", // Usa um placeholder se não houver foto
+            cupom.getCodigo()
+        );
+    }
+
+    private String montarCorpoEmailEmpresa(Aluno aluno, Vantagem vantagem, Cupom cupom) {
+        return String.format(
+            "<h3>Nova Vantagem Resgatada!</h3><p>O aluno <strong>%s</strong> resgatou a vantagem <strong>'%s'</strong>.</p><p>Código para conferência: <strong>%s</strong></p>",
+            aluno.getNome(), vantagem.getNome(), cupom.getCodigo()
+        );
+    }
+
 }
