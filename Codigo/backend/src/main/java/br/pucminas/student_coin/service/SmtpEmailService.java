@@ -1,5 +1,6 @@
 package br.pucminas.student_coin.service;
 
+import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,11 +28,7 @@ public class SmtpEmailService implements EmailService {
     public void enviarEmailSimples(String para, String assunto, String corpoHtml) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
-            helper.setFrom(senderEmail);
-            helper.setTo(para);
-            helper.setSubject(assunto);
-            helper.setText(corpoHtml, true);
+            prepararMensagem(message, false, para, assunto, corpoHtml);
             mailSender.send(message);
         } catch (Exception e) {
             // --- LOGGING MELHORADO ---
@@ -43,15 +40,22 @@ public class SmtpEmailService implements EmailService {
     public void enviarEmailComQrCode(String para, String assunto, String corpoHtml, byte[] qrCodeBytes) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(senderEmail);
-            helper.setTo(para);
-            helper.setSubject(assunto);
-            helper.setText(corpoHtml, true);
+            MimeMessageHelper helper = prepararMensagem(message, true, para, assunto, corpoHtml);
             helper.addInline("qrCodeImage", new ByteArrayResource(qrCodeBytes), "image/png");
             mailSender.send(message);
         } catch (Exception e) {
             logger.error("Falha ao enviar email com QR Code via SMTP para {}", para, e);
         }
     }
+
+    private MimeMessageHelper prepararMensagem(MimeMessage message, boolean multipart,
+            String para, String assunto, String corpoHtml) throws MessagingException {
+        MimeMessageHelper helper = new MimeMessageHelper(message, multipart, "UTF-8");
+        helper.setFrom(senderEmail);
+        helper.setTo(para);
+        helper.setSubject(assunto);
+        helper.setText(corpoHtml, true);
+        return helper;
+    }
+
 }
