@@ -40,10 +40,7 @@ public class LoginController {
             // Verifica se a senha corresponde (sem criptografia, para simplificar)
             if (aluno.getSenha().equals(request.senha())) {
                 // Cria uma resposta estruturada para o frontend
-                Map<String, Object> response = new HashMap<>();
-                response.put("userType", "ALUNO");
-                response.put("userData", aluno);
-                return ResponseEntity.ok(response);
+                return respostaLogin("ALUNO", aluno);
             }
         }
 
@@ -52,10 +49,7 @@ public class LoginController {
         if (professorOptional.isPresent()) {
             Professor professor = professorOptional.get();
             if (professor.getSenha().equals(request.senha())) {
-                Map<String, Object> response = new HashMap<>();
-                response.put("userType", "PROFESSOR");
-                response.put("userData", professor);
-                return ResponseEntity.ok(response);
+                return respostaLogin("PROFESSOR", professor);
             }
         }
 
@@ -64,14 +58,19 @@ public class LoginController {
         if (empresaOptional.isPresent()) {
             EmpresaParceira empresa = empresaOptional.get();
             if (empresa.getSenha().equals(request.senha())) {
-                Map<String, Object> response = new HashMap<>();
-                response.put("userType", "EMPRESA");
-                response.put("userData", empresa);
-                return ResponseEntity.ok(response);
+                return respostaLogin("EMPRESA", empresa);
             }
         }
 
         // 4. Se não encontrar em nenhum ou a senha estiver errada, retorna erro 401
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciais inválidas");
     }
+
+    private ResponseEntity<?> respostaLogin(String userType, Object userData) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("userType", userType);
+        response.put("userData", userData);
+        return ResponseEntity.ok(response);
+    }
+
 }
